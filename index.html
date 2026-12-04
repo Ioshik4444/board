@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5 ББАК К-2</title>
+<meta name="theme-color" content="#0e1316">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5 ББАК К-2">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1316; color: #dde5ea; overflow: hidden;
+               font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #gate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #gate[hidden], iframe[hidden] { display: none; }
+  .box { width: 100%; max-width: 340px; text-align: center; }
+  .box img { width: 112px; height: 112px; border-radius: 24px; display: block; margin: 0 auto 18px; }
+  .box h1 { font-size: 21px; margin: 0 0 4px; font-weight: 600; letter-spacing: .2px; }
+  .box p { margin: 0 0 22px; color: #8696a0; font-size: 14px; }
+  #code { width: 100%; box-sizing: border-box; padding: 14px; font: 600 22px/1 ui-monospace, 'Consolas', monospace;
+          letter-spacing: 4px; text-align: center; text-transform: uppercase;
+          color: #dde5ea; background: #161d22; border: 1px solid #28333a; border-radius: 10px; outline: none; }
+  #code:focus { border-color: #b39a62; }
+  #go { width: 100%; margin-top: 12px; padding: 14px; font: 600 16px/1 system-ui, sans-serif; color: #0e1316;
+        background: #b39a62; border: 0; border-radius: 10px; cursor: pointer; }
+  #go:disabled { opacity: .55; cursor: default; }
+  #msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #d8574f; }
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form class="box" id="form" autocomplete="off">
+    <img src="icon-512.png" alt="">
+    <h1>5 ББАК К-2</h1>
+    <p id="hint">Введіть код доступу</p>
+    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
+           maxlength="32" placeholder="••••••••" aria-label="Код доступу">
+    <button id="go" type="submit">Увійти</button>
+    <div id="msg"></div>
+  </form>
+</div>
+<iframe id="dash" title="5 ББАК К-2" allow="fullscreen" hidden></iframe>
+
+<script>
+/* Застосунок «5 ББАК К-2»: показує дашборд з Google на весь екран.
+   Даних тут немає. Код доступу людина вводить сама; він зберігається на пристрої.
+   Коли код у скрипті змінили (newAccessCode), застосунок це помічає і просить новий.
+
+   DASH — адреса розгортання Apps Script (…/exec). Ключа тут немає й не має бути:
+   репозиторій публічний. */
+var DASH = 'https://script.google.com/macros/s/AKfycbyBfqghQeBMdzZ88W82d5O2O5VbnTlSL5fb67kQsgKRND_7RcuqPQsK1O_xg4sA5h3X/exec';
+var RECHECK_MIN = 10;    // як часто перевіряти, чи код ще чинний
+
+var $ = function (id) { return document.getElementById(id); };
+var store = {
+  get: function (n) { try { return localStorage.getItem(n) || ''; } catch (e) { return ''; } },
+  set: function (n, v) { try { localStorage.setItem(n, v); } catch (e) {} },
+  del: function (n) { try { localStorage.removeItem(n); } catch (e) {} }
+};
+var norm = function (v) { return String(v || '').trim().toUpperCase().replace(/\s+/g, ''); };
+
+/* межа бойової доби для груп із 17:00: посилання …/#d=17 (запам'ятовується) */
+(function () {
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('d')) { store.set('k2_bound', h.get('d')); history.replaceState(null, '', location.pathname); }
+})();
+
+/** Перевірка коду на сервері: true / false, або null — немає зв'язку. */
+function check(code) {
+  return fetch(DASH + '?check=1&app=1&k=' + encodeURIComponent(code), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { return !!(j && j.ok); })
+    .catch(function () { return null; });
+}
+
+function openDash(code) {
+  var q = ['app=1', 'k=' + encodeURIComponent(code)], d = store.get('k2_bound');
+  if (d) q.push('d=' + encodeURIComponent(d));
+  var f = $('dash'), src = DASH + '?' + q.join('&');
+  if (f.getAttribute('src') !== src) f.src = src;
+  f.hidden = false; $('gate').hidden = true; $('msg').textContent = '';
+}
+
+function showGate(text, isError) {
+  var f = $('dash');
+  f.hidden = true; f.removeAttribute('src');
+  $('gate').hidden = false;
+  $('hint').textContent = 'Введіть код доступу';
+  $('msg').style.color = isError ? '#d8574f' : '#8696a0';
+  $('msg').textContent = text || '';
+  $('go').disabled = false;
+  setTimeout(function () { $('code').focus(); }, 50);
+}
+
+function codeChanged() {
+  store.del('k2_code');
+  showGate('Код доступу змінився. Введіть новий код.', true);
+}
+
+$('form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var code = norm($('code').value);
+  if (!code) return;
+  $('go').disabled = true; $('msg').style.color = '#8696a0'; $('msg').textContent = 'Перевіряю…';
+  check(code).then(function (ok) {
+    if (ok === true) { store.set('k2_code', code); $('code').value = ''; openDash(code); }
+    else if (ok === false) showGate('Невірний код.', true);
+    else showGate('Немає зв’язку. Спробуйте ще раз.', true);
+  });
+});
+
+/* дашборд сам повідомляє, коли код уже не чинний */
+window.addEventListener('message', function (e) {
+  if (e.data !== 'k2:badkey') return;
+  if (store.get('k2_code')) codeChanged(); else showGate('');
+});
+
+function recheck() {
+  var code = store.get('k2_code');
+  check(code).then(function (ok) {
+    if (ok !== false) return;
+    if (code) codeChanged();
+    else if (!$('dash').hidden) showGate('');   // увімкнули код доступу
+  });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });
+setInterval(recheck, RECHECK_MIN * 60000);
+
+/* старт */
+(function () {
+  var code = store.get('k2_code');
+  if (code) { openDash(code); recheck(); return; }   // одразу показуємо, перевірка — паралельно
+  /* коду ще немає: якщо в скрипті код доступу не заданий — відкриваємо без нього */
+  check('').then(function (ok) { if (ok === true) openDash(''); else showGate(''); });
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
