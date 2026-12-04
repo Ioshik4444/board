@@ -29,6 +29,18 @@
         background: #b39a62; border: 0; border-radius: 10px; cursor: pointer; }
   #go:disabled { opacity: .55; cursor: default; }
   #msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #d8574f; }
+  /* пропозиція встановити застосунок (коли сторінку відкрито у вкладці браузера) */
+  #inst { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
+          display: flex; align-items: center; gap: 12px; padding: 10px 12px; max-width: 520px; margin: 0 auto;
+          background: #161d22; border: 1px solid #b39a62; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  #inst[hidden] { display: none; }
+  #inst img { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+  #inst .t { flex: 1; font-size: 14px; line-height: 1.35; }
+  #inst .t b { display: block; font-size: 15px; }
+  #inst .t span { color: #8696a0; }
+  #instGo { padding: 9px 14px; font: 600 14px/1 system-ui, sans-serif; color: #0e1316; background: #b39a62;
+            border: 0; border-radius: 8px; cursor: pointer; flex: none; }
+  #instX { background: none; border: 0; color: #8696a0; font-size: 22px; line-height: 1; padding: 0 2px; cursor: pointer; flex: none; }
 </style>
 </head>
 <body>
@@ -44,6 +56,12 @@
   </form>
 </div>
 <iframe id="dash" title="5 ББАК К-2" allow="fullscreen" hidden></iframe>
+<div id="inst" hidden>
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>Встановити застосунок</b><span id="instTxt">Іконка на екрані, без вкладок</span></div>
+  <button id="instGo" type="button">Встановити</button>
+  <button id="instX" type="button" aria-label="Закрити">×</button>
+</div>
 
 <script>
 /* Застосунок «5 ББАК К-2»: показує дашборд з Google на весь екран.
@@ -136,6 +154,39 @@ setInterval(recheck, RECHECK_MIN * 60000);
   if (code) { openDash(code); recheck(); return; }   // одразу показуємо, перевірка — паралельно
   /* коду ще немає: якщо в скрипті код доступу не заданий — відкриваємо без нього */
   check('').then(function (ok) { if (ok === true) openDash(''); else showGate(''); });
+})();
+
+/* ── пропозиція встановити ─────────────────────────────────────────
+   Браузер ніколи не встановлює застосунок сам — потрібне натискання людини.
+   Chrome/Edge (Android, комп'ютер): ловимо їхню подію і показуємо свою кнопку —
+   одне натискання відкриває вікно «Встановити». iPhone (Safari) такої події не має —
+   там підказка, як додати на екран «Додому». Уже встановлений застосунок — нічого. */
+(function () {
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+                   (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) ||
+                   navigator.standalone === true;
+  if (standalone) return;
+  var bar = $('inst'), deferred = null;
+  var snoozed = function () { return +store.get('k2_inst_snooze') > Date.now(); };
+  $('instX').addEventListener('click', function () {
+    bar.hidden = true; store.set('k2_inst_snooze', String(Date.now() + 3 * 864e5));   // не набридати 3 доби
+  });
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (!snoozed()) bar.hidden = false;
+  });
+  $('instGo').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; bar.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { bar.hidden = true; });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !snoozed()) {
+    $('instTxt').textContent = 'Safari: «Поділитися» → «На екран „Додому“»';
+    $('instGo').hidden = true;
+    bar.hidden = false;
+  }
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
