@@ -15,20 +15,44 @@
   html, body { margin: 0; height: 100%; background: #0e1316; color: #dde5ea; overflow: hidden;
                font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  #gate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  #gate[hidden], iframe[hidden] { display: none; }
-  .box { width: 100%; max-width: 340px; text-align: center; }
-  .box img { width: 112px; height: 112px; border-radius: 24px; display: block; margin: 0 auto 18px; }
+  #gate { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+          display: flex; padding: 24px; box-sizing: border-box; }
+  #gate[hidden], iframe[hidden], .v[hidden], [hidden] { display: none !important; }
+  .box { width: 100%; max-width: 360px; margin: auto; text-align: center; }
+  .box img.logo { width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 16px; }
   .box h1 { font-size: 21px; margin: 0 0 4px; font-weight: 600; letter-spacing: .2px; }
-  .box p { margin: 0 0 22px; color: #8696a0; font-size: 14px; }
-  #code { width: 100%; box-sizing: border-box; padding: 14px; font: 600 22px/1 ui-monospace, 'Consolas', monospace;
-          letter-spacing: 4px; text-align: center; text-transform: uppercase;
-          color: #dde5ea; background: #161d22; border: 1px solid #28333a; border-radius: 10px; outline: none; }
-  #code:focus { border-color: #b39a62; }
-  #go { width: 100%; margin-top: 12px; padding: 14px; font: 600 16px/1 system-ui, sans-serif; color: #0e1316;
-        background: #b39a62; border: 0; border-radius: 10px; cursor: pointer; }
-  #go:disabled { opacity: .55; cursor: default; }
-  #msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #d8574f; }
+  .box p.sub { margin: 0 0 20px; color: #8696a0; font-size: 14px; }
+  .box label { display: block; text-align: left; font-size: 12.5px; color: #8696a0; margin: 12px 0 6px;
+               letter-spacing: .3px; text-transform: uppercase; }
+  .in { width: 100%; box-sizing: border-box; padding: 13px 14px; font: 500 18px/1.2 system-ui, sans-serif;
+        color: #dde5ea; background: #161d22; border: 1px solid #28333a; border-radius: 10px; outline: none; }
+  .in:focus { border-color: #b39a62; }
+  .in.mono { font: 600 20px/1 ui-monospace, 'Consolas', monospace; letter-spacing: 3px; text-align: center; text-transform: uppercase; }
+  .in.otp { font: 600 28px/1 ui-monospace, 'Consolas', monospace; letter-spacing: 10px; text-align: center; padding: 12px 8px; }
+  .btn { width: 100%; margin-top: 16px; padding: 14px; font: 600 16px/1 system-ui, sans-serif; color: #0e1316;
+         background: #b39a62; border: 0; border-radius: 10px; cursor: pointer; display: block; box-sizing: border-box;
+         text-decoration: none; text-align: center; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.ghost { background: transparent; color: #dde5ea; border: 1px solid #28333a; }
+  .lnk { display: inline-block; margin-top: 18px; background: none; border: 0; color: #b39a62; font: 14px system-ui, sans-serif;
+         cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+  .msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #d8574f; }
+  .who { font: 600 15px ui-monospace, 'Consolas', monospace; color: #dde5ea; }
+  /* прив'язка Authenticator */
+  ol.steps { text-align: left; margin: 4px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 36px; font-size: 14.5px; line-height: 1.45; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 24px; height: 24px;
+         border-radius: 50%; background: #b39a62; color: #0e1316; font: 700 13px/24px system-ui, sans-serif; text-align: center; }
+  ol.steps .hint { color: #8696a0; font-size: 13px; }
+  .key { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .key code { flex: 1; padding: 10px; background: #161d22; border: 1px dashed #3a4750; border-radius: 8px;
+              font: 600 14.5px/1.5 ui-monospace, 'Consolas', monospace; letter-spacing: 1px; word-break: break-all; color: #dde5ea; }
+  .key button { padding: 10px 12px; font: 600 13px system-ui, sans-serif; color: #dde5ea; background: #222b31;
+                border: 1px solid #28333a; border-radius: 8px; cursor: pointer; flex: none; }
+  .qr { background: #fff; padding: 10px; border-radius: 10px; width: 188px; height: 188px; margin: 10px auto 0; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; color: #b39a62; font-size: 13.5px; }
   /* пропозиція встановити застосунок (коли сторінку відкрито у вкладці браузера) */
   #inst { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
           display: flex; align-items: center; gap: 12px; padding: 10px 12px; max-width: 520px; margin: 0 auto;
@@ -45,15 +69,69 @@
 </head>
 <body>
 <div id="gate" hidden>
-  <form class="box" id="form" autocomplete="off">
-    <img src="icon-512.png" alt="">
-    <h1>5 ББАК К-2</h1>
-    <p id="hint">Введіть код доступу</p>
-    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
-           maxlength="32" placeholder="••••••••" aria-label="Код доступу">
-    <button id="go" type="submit">Увійти</button>
-    <div id="msg"></div>
+ <div class="box">
+  <img class="logo" src="icon-512.png" alt="">
+  <h1>5 ББАК К-2</h1>
+
+  <!-- номер + пароль -->
+  <form class="v" id="vPw" autocomplete="on" hidden>
+    <p class="sub">Вхід до дашборда</p>
+    <label for="ph">Номер телефону</label>
+    <input class="in" id="ph" name="username" type="tel" inputmode="tel" autocomplete="username tel"
+           placeholder="095 000 00 00">
+    <label for="pw">Пароль</label>
+    <input class="in mono" id="pw" name="password" type="password" autocomplete="current-password"
+           autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32" placeholder="••••••••">
+    <button class="btn" type="submit">Далі</button>
+    <div class="msg"></div>
+    <button class="lnk" type="button" data-go="legacy" hidden>У мене спільний код доступу</button>
   </form>
+
+  <!-- 6 цифр з Authenticator -->
+  <form class="v" id="vCode" autocomplete="off" hidden>
+    <p class="sub">Код з Google Authenticator<br><span class="who" id="codeWho"></span></p>
+    <input class="in otp" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+           pattern="[0-9]*" placeholder="000000" aria-label="Код з Authenticator">
+    <button class="btn" type="submit">Увійти</button>
+    <div class="msg"></div>
+    <button class="lnk" type="button" data-go="pw">Інший номер або вхід з паролем</button>
+  </form>
+
+  <!-- перша прив'язка Authenticator -->
+  <form class="v" id="vEnroll" autocomplete="off" hidden>
+    <p class="sub">Прив'язка телефону — один раз</p>
+    <ol class="steps">
+      <li>Встановіть <b>Google Authenticator</b><br>
+          <span class="hint">Play Маркет або App Store, безкоштовно</span></li>
+      <li>Додайте ключ 5 ББАК К-2
+        <a class="btn ghost" id="enrollLink" href="#">Додати в Authenticator</a>
+        <div class="hint" style="margin-top:10px">Якщо кнопка не відкриває Authenticator: у ньому «+» →
+          «Ввести ключ налаштування», назва — <b>5 ББАК К-2</b>, ключ:</div>
+        <div class="key"><code id="enrollKey"></code><button type="button" id="copyKey">Копіювати</button></div>
+        <details id="qrBox"><summary>Вхід з комп'ютера? Показати QR-код</summary>
+          <div class="hint" style="margin-top:8px">Відскануйте його в Authenticator на телефоні</div>
+          <div class="qr" id="qr"></div></details>
+      </li>
+      <li>Введіть 6 цифр, які показав Authenticator
+        <input class="in otp" id="enrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+               pattern="[0-9]*" placeholder="000000" style="margin-top:8px" aria-label="Код з Authenticator">
+      </li>
+    </ol>
+    <button class="btn" type="submit">Підтвердити</button>
+    <div class="msg"></div>
+    <button class="lnk" type="button" data-go="pw">Назад</button>
+  </form>
+
+  <!-- старий спільний код (перехідний період) -->
+  <form class="v" id="vLegacy" autocomplete="off" hidden>
+    <p class="sub">Введіть код доступу</p>
+    <input class="in mono" id="lcode" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
+           maxlength="32" placeholder="••••••••" aria-label="Код доступу">
+    <button class="btn" type="submit">Увійти</button>
+    <div class="msg"></div>
+    <button class="lnk" type="button" data-go="pw" hidden>Увійти за номером телефону</button>
+  </form>
+ </div>
 </div>
 <iframe id="dash" title="5 ББАК К-2" allow="fullscreen" hidden></iframe>
 <div id="inst" hidden>
@@ -64,14 +142,17 @@
 </div>
 
 <script>
-/* Застосунок «5 ББАК К-2»: показує дашборд з Google на весь екран.
-   Даних тут немає. Код доступу людина вводить сама; він зберігається на пристрої.
-   Коли код у скрипті змінили (newAccessCode), застосунок це помічає і просить новий.
+/* Застосунок «5 ББАК К-2»: показує дашборд з Google на весь екран. Даних тут немає.
 
-   DASH — адреса розгортання Apps Script (…/exec). Ключа тут немає й не має бути:
+   Вхід (з 13.12.2026): номер телефону + пароль (видає адміністратор) + код з
+   Google Authenticator. Сесія — на добу; далі щодня лише 6 цифр з Authenticator
+   (пристрій пам'ятає номер і ключ пристрою на 30 діб; сам пароль не зберігається).
+   Поки в скрипті дозволено старий спільний код, ним теж можна увійти.
+
+   DASH — адреса розгортання Apps Script (…/exec). Секретів тут немає й не має бути:
    репозиторій публічний. */
 var DASH = 'https://script.google.com/macros/s/AKfycbzcWty2YPjoiFEpU8mQQSGsQ8rhWskjvjcmfdw0gndIcZkAFMTS_bblEFiTSYjMNZUx/exec';
-var RECHECK_MIN = 10;    // як часто перевіряти, чи код ще чинний
+var RECHECK_MIN = 10;    // як часто перевіряти, чи доступ ще чинний
 
 var $ = function (id) { return document.getElementById(id); };
 var store = {
@@ -80,6 +161,9 @@ var store = {
   del: function (n) { try { localStorage.removeItem(n); } catch (e) {} }
 };
 var norm = function (v) { return String(v || '').trim().toUpperCase().replace(/\s+/g, ''); };
+var digits = function (v) { return String(v || '').replace(/\D/g, ''); };
+var INFO = { auth: 0, legacy: 1 };     // що дозволяє сервер (оновлюється при перевірці)
+var MEM = { ph: '', pw: '' };          // пароль лише в пам'яті на час входу
 
 /* межа бойової доби для груп із 17:00: посилання …/#d=17 (запам'ятовується) */
 (function () {
@@ -87,73 +171,214 @@ var norm = function (v) { return String(v || '').trim().toUpperCase().replace(/\
   if (h.has('d')) { store.set('k2_bound', h.get('d')); history.replaceState(null, '', location.pathname); }
 })();
 
-/** Перевірка коду на сервері: true / false, або null — немає зв'язку. */
-function check(code) {
-  return fetch(DASH + '?check=1&app=1&k=' + encodeURIComponent(code), { cache: 'no-store' })
+/** Перевірка доступу: {ok, auth, legacy} або null — немає зв'язку. */
+function check(k) {
+  return fetch(DASH + '?check=1&app=1&k=' + encodeURIComponent(k || ''), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
-    .then(function (j) { return !!(j && j.ok); })
+    .then(function (j) {
+      if (!j) return null;
+      INFO.auth = j.auth ? 1 : 0; INFO.legacy = j.legacy === 0 ? 0 : 1;
+      return j;
+    })
     .catch(function () { return null; });
 }
 
-function openDash(code) {
-  var q = ['app=1', 'k=' + encodeURIComponent(code)], d = store.get('k2_bound');
+/** Запит входу. */
+function api(req) {
+  req.a = 'login';
+  return fetch(DASH, { method: 'POST', body: JSON.stringify(req), cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return null; });
+}
+
+function openDash(k) {
+  var q = ['app=1', 'k=' + encodeURIComponent(k || '')], d = store.get('k2_bound');
   if (d) q.push('d=' + encodeURIComponent(d));
   var f = $('dash'), src = DASH + '?' + q.join('&');
   if (f.getAttribute('src') !== src) f.src = src;
-  f.hidden = false; $('gate').hidden = true; $('msg').textContent = '';
+  f.hidden = false; $('gate').hidden = true;
 }
 
-function showGate(text, isError) {
+var VIEWS = { pw: 'vPw', code: 'vCode', enroll: 'vEnroll', legacy: 'vLegacy' };
+function view(name, text, isError) {
   var f = $('dash');
   f.hidden = true; f.removeAttribute('src');
   $('gate').hidden = false;
-  $('hint').textContent = 'Введіть код доступу';
-  $('msg').style.color = isError ? '#d8574f' : '#8696a0';
-  $('msg').textContent = text || '';
-  $('go').disabled = false;
-  setTimeout(function () { $('code').focus(); }, 50);
+  Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== name; });
+  var form = $(VIEWS[name]);
+  var m = form.querySelector('.msg');
+  m.style.color = isError === false ? '#8696a0' : '#d8574f';
+  m.textContent = text || '';
+  form.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; });
+  /* посилання між способами входу — лише коли сервер їх дозволяє */
+  $('vPw').querySelector('[data-go=legacy]').hidden = !(INFO.auth && INFO.legacy);
+  $('vLegacy').querySelector('[data-go=pw]').hidden = !INFO.auth;
+  if (name === 'pw') { $('ph').value = $('ph').value || prettyPh(store.get('k2_ph')); $('pw').value = ''; }
+  if (name === 'code') { $('codeWho').textContent = prettyPh(MEM.ph || store.get('k2_ph')); $('code').value = ''; }
+  setTimeout(function () {
+    var el = { pw: $('ph').value ? $('pw') : $('ph'), code: $('code'), enroll: null, legacy: $('lcode') }[name];
+    if (el) el.focus();
+  }, 60);
+}
+function busy(form, text) {
+  form.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = true; });
+  var m = form.querySelector('.msg'); m.style.color = '#8696a0'; m.textContent = text || 'Перевіряю…';
+}
+function prettyPh(p) {
+  var d = digits(p);
+  if (d.length === 12) return '+' + d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10);
+  return p || '';
 }
 
-function codeChanged() {
-  store.del('k2_code');
-  showGate('Код доступу змінився. Введіть новий код.', true);
+/** Куди йти, коли треба увійти. */
+function startLogin(text, isError) {
+  if (!INFO.auth) return view('legacy', text, isError);
+  if (store.get('k2_ph') && store.get('k2_dt')) view('code', text, isError);
+  else view('pw', text, isError);
 }
 
-$('form').addEventListener('submit', function (ev) {
+/** Відповідь сервера на спробу входу. */
+function handle(r, form) {
+  if (!r) { form.querySelector('.msg').style.color = '#d8574f';
+            form.querySelector('.msg').textContent = 'Немає зв’язку. Спробуйте ще раз.';
+            form.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; }); return; }
+  if (r.ok) {
+    store.set('k2_t', r.t); store.set('k2_texp', String(r.exp));
+    store.set('k2_dt', r.dt); store.set('k2_ph', r.ph);
+    store.del('k2_code');
+    MEM.pw = ''; MEM.ph = r.ph;
+    openDash(r.t);
+    return;
+  }
+  if (r.step === 'enroll') return showEnroll(r);
+  if (r.step === 'code')   return view('code', r.err || '');
+  if (r.step === 'pw') {
+    if (!MEM.pw) store.del('k2_dt');          // ключ пристрою вже не чинний
+    MEM.pw = '';
+    return view('pw', r.err || '');
+  }
+  view(form === $('vLegacy') ? 'legacy' : 'pw', r.err || 'Помилка. Спробуйте ще раз.');
+}
+
+/* номер + пароль */
+$('vPw').addEventListener('submit', function (ev) {
   ev.preventDefault();
-  var code = norm($('code').value);
+  var ph = digits($('ph').value), pw = norm($('pw').value);
+  if (ph.length < 9) return view('pw', 'Введіть номер телефону.');
+  if (!pw) return view('pw', 'Введіть пароль.');
+  MEM.ph = ph; MEM.pw = pw;
+  busy(this);
+  var f = this;
+  api({ ph: ph, pw: pw }).then(function (r) { handle(r, f); });
+});
+
+/* 6 цифр */
+function sendCode(form, input) {
+  var c = digits(input.value);
+  if (c.length !== 6) { form.querySelector('.msg').textContent = 'Потрібно 6 цифр.'; return; }
+  var req = MEM.pw ? { ph: MEM.ph, pw: MEM.pw, code: c }
+                   : { ph: store.get('k2_ph'), dt: store.get('k2_dt'), code: c };
+  if (!MEM.pw) MEM.ph = store.get('k2_ph');
+  busy(form);
+  api(req).then(function (r) { handle(r, form); });
+}
+$('vCode').addEventListener('submit', function (ev) { ev.preventDefault(); sendCode(this, $('code')); });
+$('vEnroll').addEventListener('submit', function (ev) { ev.preventDefault(); sendCode(this, $('enrollCode')); });
+['code', 'enrollCode'].forEach(function (id) {
+  $(id).addEventListener('input', function () {
+    this.value = digits(this.value).slice(0, 6);
+    if (this.value.length === 6) this.form.requestSubmit ? this.form.requestSubmit() : this.form.dispatchEvent(new Event('submit'));
+  });
+});
+
+/* прив'язка Authenticator */
+function showEnroll(r) {
+  view('enroll', r.err || '');
+  $('enrollLink').href = r.uri;
+  $('enrollKey').textContent = r.secret.replace(/(.{4})/g, '$1 ').trim();
+  $('enrollKey').dataset.raw = r.secret;
+  $('enrollCode').value = '';
+  var mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('enrollLink').hidden = !mobile;
+  $('qrBox').open = !mobile;
+  drawQr(r.uri);
+}
+function drawQr(uri) {
+  var go = function () {
+    try { var q = qrcode(0, 'M'); q.addData(uri); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+    catch (e) { $('qr').textContent = ''; }
+  };
+  if (window.qrcode) return go();
+  var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = go; document.head.appendChild(s);
+}
+$('copyKey').addEventListener('click', function () {
+  var b = this, raw = $('enrollKey').dataset.raw || '';
+  var done = function () { b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = 'Копіювати'; }, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(raw).then(done, function () {});
+});
+
+/* старий спільний код (перехідний період) */
+$('vLegacy').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var code = norm($('lcode').value);
   if (!code) return;
-  $('go').disabled = true; $('msg').style.color = '#8696a0'; $('msg').textContent = 'Перевіряю…';
-  check(code).then(function (ok) {
-    if (ok === true) { store.set('k2_code', code); $('code').value = ''; openDash(code); }
-    else if (ok === false) showGate('Невірний код.', true);
-    else showGate('Немає зв’язку. Спробуйте ще раз.', true);
+  busy(this);
+  check(code).then(function (j) {
+    if (j && j.ok) { store.set('k2_code', code); $('lcode').value = ''; openDash(code); }
+    else if (j) view('legacy', 'Невірний код.');
+    else view('legacy', 'Немає зв’язку. Спробуйте ще раз.');
   });
 });
 
-/* дашборд сам повідомляє, коли код уже не чинний */
-window.addEventListener('message', function (e) {
-  if (e.data !== 'k2:badkey') return;
-  if (store.get('k2_code')) codeChanged(); else showGate('');
+/* перемикання між екранами */
+document.querySelectorAll('[data-go]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var g = this.getAttribute('data-go');
+    if (g === 'pw' && this.closest('#vCode')) { store.del('k2_dt'); $('ph').value = ''; }
+    MEM.pw = '';
+    view(g, '');
+  });
 });
 
+/** Доступ скінчився (минула доба, заблокували, змінили код). */
+function lost(j) {
+  if (store.get('k2_t')) {
+    store.del('k2_t'); store.del('k2_texp');
+    return startLogin(store.get('k2_dt') ? 'Минула доба — введіть код з Authenticator.' : 'Потрібно увійти знову.', false);
+  }
+  if (store.get('k2_code')) {
+    store.del('k2_code');
+    if (INFO.auth && !INFO.legacy) return view('pw', 'Тепер вхід за номером телефону і паролем.', false);
+    return view('legacy', 'Код доступу змінився. Введіть новий код.');
+  }
+  startLogin('');
+}
+
+/* дашборд сам повідомляє, коли доступ уже не чинний */
+window.addEventListener('message', function (e) { if (e.data === 'k2:badkey') check('').then(function () { lost(); }); });
+
+function current() { return store.get('k2_t') || store.get('k2_code'); }
 function recheck() {
-  var code = store.get('k2_code');
-  check(code).then(function (ok) {
-    if (ok !== false) return;
-    if (code) codeChanged();
-    else if (!$('dash').hidden) showGate('');   // увімкнули код доступу
-  });
+  if ($('dash').hidden) return;
+  var exp = +store.get('k2_texp');
+  if (store.get('k2_t') && exp && exp < Date.now()) return check('').then(function () { lost(); });
+  check(current()).then(function (j) { if (j && !j.ok) lost(j); });
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });
 setInterval(recheck, RECHECK_MIN * 60000);
 
 /* старт */
 (function () {
+  var t = store.get('k2_t'), exp = +store.get('k2_texp');
+  if (t && exp > Date.now() + 60000) { openDash(t); recheck(); return; }   // одразу показуємо, перевірка — паралельно
+  if (t) { store.del('k2_t'); store.del('k2_texp'); }
   var code = store.get('k2_code');
-  if (code) { openDash(code); recheck(); return; }   // одразу показуємо, перевірка — паралельно
-  /* коду ще немає: якщо в скрипті код доступу не заданий — відкриваємо без нього */
-  check('').then(function (ok) { if (ok === true) openDash(''); else showGate(''); });
+  if (code) { openDash(code); recheck(); return; }
+  check('').then(function (j) {
+    if (j && j.ok) return openDash('');                    // доступ без коду (код не заданий)
+    if (!j) return startLogin('Немає зв’язку. Спробуйте ще раз.');
+    startLogin(t && store.get('k2_dt') ? 'Минула доба — введіть код з Authenticator.' : '', false);
+  });
 })();
 
 /* ── пропозиція встановити ─────────────────────────────────────────
