@@ -46,13 +46,16 @@
   ol.steps .hint { color: #8696a0; font-size: 13px; }
   .key { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   .key code { flex: 1; padding: 10px; background: #161d22; border: 1px dashed #3a4750; border-radius: 8px;
-              font: 600 14.5px/1.5 ui-monospace, 'Consolas', monospace; letter-spacing: 1px; word-break: break-all; color: #dde5ea; }
+              font: 600 14.5px/1.5 ui-monospace, 'Consolas', monospace; letter-spacing: 1px; word-break: normal; overflow-wrap: normal; color: #dde5ea; }
   .key button { padding: 10px 12px; font: 600 13px system-ui, sans-serif; color: #dde5ea; background: #222b31;
                 border: 1px solid #28333a; border-radius: 8px; cursor: pointer; flex: none; }
   .qr { background: #fff; padding: 10px; border-radius: 10px; width: 188px; height: 188px; margin: 10px auto 0; }
   .qr svg { width: 100%; height: 100%; display: block; }
   details { margin-top: 10px; }
   details summary { cursor: pointer; color: #b39a62; font-size: 13.5px; }
+  .help { margin: 26px auto 0; padding-top: 16px; border-top: 1px solid #1f282e; max-width: 320px;
+          color: #8696a0; font-size: 13.5px; line-height: 1.5; }
+  .help a { color: #dde5ea; font-weight: 600; text-decoration: none; white-space: nowrap; }
   /* пропозиція встановити застосунок (коли сторінку відкрито у вкладці браузера) */
   #inst { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
           display: flex; align-items: center; gap: 12px; padding: 10px 12px; max-width: 520px; margin: 0 auto;
@@ -183,9 +186,33 @@ function check(k) {
     .catch(function () { return null; });
 }
 
+/* Пристрій: випадковий номер (живе лише на цьому пристрої) і назва для журналу. */
+function deviceId() {
+  var d = store.get('k2_did');
+  if (!d) {
+    var b = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(b);
+    d = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    store.set('k2_did', d);
+  }
+  return d;
+}
+function deviceLabel() {
+  var u = navigator.userAgent;
+  var os = /android/i.test(u) ? 'Android' : /iphone|ipod/i.test(u) ? 'iPhone' : /ipad/i.test(u) ? 'iPad'
+         : /windows/i.test(u) ? 'Windows' : /mac os/i.test(u) ? 'Mac' : /cros/i.test(u) ? 'ChromeOS'
+         : /linux/i.test(u) ? 'Linux' : 'пристрій';
+  var br = /edg\//i.test(u) ? 'Edge' : /opr\//i.test(u) ? 'Opera' : /samsungbrowser/i.test(u) ? 'Samsung'
+         : /chrome|crios/i.test(u) ? 'Chrome' : /firefox|fxios/i.test(u) ? 'Firefox'
+         : /safari/i.test(u) ? 'Safari' : 'браузер';
+  var app = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches ||
+             matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
+  var kind = /mobile|iphone|android/i.test(u) ? 'телефон' : /ipad|tablet/i.test(u) ? 'планшет' : "комп'ютер";
+  return os + ' · ' + br + ' · ' + kind + (app ? ' · застосунок' : '');
+}
+
 /** Запит входу. */
 function api(req) {
-  req.a = 'login';
+  req.a = 'login'; req.did = deviceId(); req.dev = deviceLabel();
   return fetch(DASH, { method: 'POST', body: JSON.stringify(req), cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .catch(function () { return null; });
@@ -325,6 +352,8 @@ $('vLegacy').addEventListener('submit', function (ev) {
   busy(this);
   check(code).then(function (j) {
     if (j && j.ok) { store.set('k2_code', code); $('lcode').value = ''; openDash(code); }
+    else if (j && j.auth && !j.legacy)
+      view('pw', 'Вхід за спільним кодом вимкнено. Увійдіть за номером телефону і паролем.', true);
     else if (j) view('legacy', 'Невірний код.');
     else view('legacy', 'Немає зв’язку. Спробуйте ще раз.');
   });
@@ -340,28 +369,35 @@ document.querySelectorAll('[data-go]').forEach(function (b) {
   });
 });
 
-/** Доступ скінчився (минула доба, заблокували, змінили код). */
+/** Доступ скінчився (минула доба, інший пристрій, заблокували, змінили код). */
 function lost(j) {
+  var why = (j && j.why) || '';
   if (store.get('k2_t')) {
     store.del('k2_t'); store.del('k2_texp');
+    if (why === 'dev')
+      return startLogin('Ви увійшли ще на двох пристроях, тому цей відключено. ' +
+                        'Увійдіть знову — тоді відключиться той, яким давно не користувались.', true);
+    if (why === 'off') { store.del('k2_dt');
+      return view('pw', 'Потрібно увійти знову з паролем.', false); }
     return startLogin(store.get('k2_dt') ? 'Минула доба — введіть код з Authenticator.' : 'Потрібно увійти знову.', false);
   }
   if (store.get('k2_code')) {
     store.del('k2_code');
-    if (INFO.auth && !INFO.legacy) return view('pw', 'Тепер вхід за номером телефону і паролем.', false);
+    if (INFO.auth && !INFO.legacy)
+      return view('pw', 'Старий код доступу більше не діє. Тепер вхід — за номером телефону і паролем.', true);
     return view('legacy', 'Код доступу змінився. Введіть новий код.');
   }
   startLogin('');
 }
 
 /* дашборд сам повідомляє, коли доступ уже не чинний */
-window.addEventListener('message', function (e) { if (e.data === 'k2:badkey') check('').then(function () { lost(); }); });
+window.addEventListener('message', function (e) { if (e.data === 'k2:badkey') check(current()).then(function (j) { lost(j); }); });
 
 function current() { return store.get('k2_t') || store.get('k2_code'); }
 function recheck() {
   if ($('dash').hidden) return;
   var exp = +store.get('k2_texp');
-  if (store.get('k2_t') && exp && exp < Date.now()) return check('').then(function () { lost(); });
+  if (store.get('k2_t') && exp && exp < Date.now()) return check('').then(function () { lost({ why: 'exp' }); });
   check(current()).then(function (j) { if (j && !j.ok) lost(j); });
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });
